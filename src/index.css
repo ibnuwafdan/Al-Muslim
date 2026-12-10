@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  .arabic-text {
+    font-family: 'Amiri', 'Scheherazade New', serif;
+    direction: rtl;
+    line-height: 2.2;
+    unicode-bidi: isolate;
+  }
+}
+
+/* Crisp card borders and subtle elevation in light mode */
+html:not(.dark) .border-slate-200\/80,
+html:not(.dark) .border-slate-200 {
+  border-color: #d6d1c4;
+}
+
+html:not(.dark) .shadow-sm {
+  box-shadow: 0 3px 12px rgba(30, 41, 59, 0.06), 0 1px 3px rgba(30, 41, 59, 0.05);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 118, 110, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 118, 110, 0.45);
+}
