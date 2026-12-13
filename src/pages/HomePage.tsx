@@ -91,8 +91,8 @@ export function HomePage() {
   });
 
   const scheduleQuery = useQuery({
-    queryKey: ['prayer-schedule', prefs.cityId],
-    queryFn: () => fetchTodayPrayerSchedule(prefs.cityId),
+    queryKey: ['prayer-schedule', prefs.cityId, prefs.cityName],
+    queryFn: () => fetchTodayPrayerSchedule(prefs.cityId, prefs.cityName),
     staleTime: 1000 * 60 * 30,
   });
 

@@ -32,7 +32,7 @@ export function mapTimezoneToIndonesianLabel(timeZone?: string): string {
   return '';
 }
 
-async function resolveCityCoordinates(
+export async function resolveCityCoordinates(
   cityName: string
 ): Promise<{ latitude: number; longitude: number } | null> {
   const cleanName = normalizeIndonesianCity(cityName);

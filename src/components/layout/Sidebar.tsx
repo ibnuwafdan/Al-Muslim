@@ -96,7 +96,27 @@ export function Sidebar() {
             </span>
           </div>
         </NavLink>
-        <ThemeToggle />
+
+        <div className="flex items-center gap-2">
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={async () => {
+                if (canPrompt) {
+                  await installApp();
+                } else {
+                  setInstallHelpOpen(true);
+                }
+              }}
+              aria-label="Unduh Aplikasi"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary-dark"
+            >
+              <Download className="h-3.5 w-3.5 shrink-0" />
+              <span>Unduh</span>
+            </button>
+          )}
+          <ThemeToggle />
+        </div>
       </header>
 
       {/* Desktop Left Sidebar */}

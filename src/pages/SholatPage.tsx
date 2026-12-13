@@ -62,14 +62,15 @@ export function SholatPage() {
   });
 
   const scheduleQuery = useQuery({
-    queryKey: ['prayer-schedule', prefs.cityId],
-    queryFn: () => fetchTodayPrayerSchedule(prefs.cityId),
+    queryKey: ['prayer-schedule', prefs.cityId, prefs.cityName],
+    queryFn: () => fetchTodayPrayerSchedule(prefs.cityId, prefs.cityName),
     staleTime: 1000 * 60 * 30,
   });
 
   const monthlyQuery = useQuery({
-    queryKey: ['prayer-monthly', prefs.cityId, selectedYear, selectedMonth],
-    queryFn: () => fetchMonthlyPrayerSchedule(prefs.cityId, selectedYear, selectedMonth),
+    queryKey: ['prayer-monthly', prefs.cityId, prefs.cityName, selectedYear, selectedMonth],
+    queryFn: () =>
+      fetchMonthlyPrayerSchedule(prefs.cityId, selectedYear, selectedMonth, prefs.cityName),
     enabled: activeTab === 'monthly',
     staleTime: 1000 * 60 * 60 * 12,
   });

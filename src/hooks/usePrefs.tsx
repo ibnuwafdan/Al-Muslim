@@ -3,7 +3,7 @@ import { useLocalStorage } from './useLocalStorage';
 import type { BookmarkItem, LastRead, UserPrefs } from '@/types';
 
 const DEFAULT_PREFS: UserPrefs = {
-  cityId: 'eda80a3d5b344bc40f3bc04f65b7a357',
+  cityId: '4734ba6f3de83d861c3176a6273cac6d',
   cityName: 'KOTA SURABAYA',
   theme: 'light',
   arabicFontSize: 28,
@@ -30,6 +30,19 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [prefs, setPrefs] = useLocalStorage<UserPrefs>('al_muslim_prefs', DEFAULT_PREFS);
   const [lastRead, setLastReadState] = useLocalStorage<LastRead | null>('al_muslim_last_read', null);
   const [bookmarks, setBookmarks] = useLocalStorage<BookmarkItem[]>('al_muslim_bookmarks', []);
+
+  // Migrate old mismatched Surabaya ID (which pointed to Kota Kediri) to the actual Surabaya ID
+  useEffect(() => {
+    if (
+      prefs.cityName === 'KOTA SURABAYA' &&
+      prefs.cityId === 'eda80a3d5b344bc40f3bc04f65b7a357'
+    ) {
+      setPrefs((prev) => ({
+        ...prev,
+        cityId: '4734ba6f3de83d861c3176a6273cac6d',
+      }));
+    }
+  }, [prefs.cityId, prefs.cityName, setPrefs]);
 
   useEffect(() => {
     const root = document.documentElement;
