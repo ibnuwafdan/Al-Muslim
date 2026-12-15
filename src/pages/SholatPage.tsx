@@ -25,7 +25,7 @@ import { QiblaCompass } from '@/components/tools/QiblaCompass';
 import { PanduanIbadahView } from '@/components/sholat/PanduanIbadahView';
 import { ErrorState } from '@/components/common/ErrorState';
 import { SkeletonBlock } from '@/components/common/Skeleton';
-import { ADZAN_VOICES, playAdzanSound, stopAdzanSound } from '@/utils/audio';
+import { ADZAN_VOICES, playAdzanSound, stopAdzanSound, unlockAudioPlayback } from '@/utils/audio';
 
 type SholatTab = 'today' | 'monthly' | 'qibla' | 'panduan' | 'settings';
 
@@ -112,8 +112,11 @@ export function SholatPage() {
 
   const handleToggleReminder = async () => {
     const nextState = !prefs.adzanReminder;
-    if (nextState && 'Notification' in window && Notification.permission === 'default') {
-      await Notification.requestPermission();
+    if (nextState) {
+      unlockAudioPlayback();
+      if ('Notification' in window && Notification.permission === 'default') {
+        await Notification.requestPermission();
+      }
     }
     updatePrefs({ adzanReminder: nextState });
   };

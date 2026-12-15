@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -23,7 +23,7 @@ import { PrayerCard } from '@/components/home/PrayerCard';
 import { LastReadBanner } from '@/components/home/LastReadBanner';
 import { ErrorState } from '@/components/common/ErrorState';
 import { SkeletonBlock } from '@/components/common/Skeleton';
-import { playAdzanSound } from '@/utils/audio';
+import { unlockAudioPlayback } from '@/utils/audio';
 
 const QUICK_FEATURES = [
   {
@@ -135,43 +135,14 @@ export function HomePage() {
 
   const handleToggleReminder = async () => {
     const nextState = !prefs.adzanReminder;
-    if (nextState && 'Notification' in window && Notification.permission === 'default') {
-      await Notification.requestPermission();
+    if (nextState) {
+      unlockAudioPlayback();
+      if ('Notification' in window && Notification.permission === 'default') {
+        await Notification.requestPermission();
+      }
     }
     updatePrefs({ adzanReminder: nextState });
   };
-
-  // Monitor exact minute match for adzan notification when reminder is active
-  useEffect(() => {
-    if (!prefs.adzanReminder || !scheduleQuery.data?.jadwal) return;
-    const jadwal = scheduleQuery.data.jadwal;
-    const checkList = [
-      { label: 'Subuh', time: jadwal.subuh },
-      { label: 'Dzuhur', time: jadwal.dzuhur },
-      { label: 'Ashar', time: jadwal.ashar },
-      { label: 'Maghrib', time: jadwal.maghrib },
-      { label: 'Isya', time: jadwal.isya },
-    ];
-
-    let lastNotified = '';
-    const timer = window.setInterval(() => {
-      const now = new Date();
-      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const match = checkList.find((p) => p.time.startsWith(hhmm));
-      if (match && lastNotified !== `${match.label}-${hhmm}`) {
-        lastNotified = `${match.label}-${hhmm}`;
-        playAdzanSound(prefs.adzanVoiceId ?? 'makkah');
-        if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification(`Waktu Sholat ${match.label}`, {
-            body: `Telah masuk waktu sholat ${match.label} untuk wilayah ${prefs.cityName}.`,
-            icon: '/icons/icon-192x192.svg',
-          });
-        }
-      }
-    }, 15000);
-
-    return () => window.clearInterval(timer);
-  }, [prefs.adzanReminder, prefs.cityName, scheduleQuery.data]);
 
   return (
     <div className="space-y-5">

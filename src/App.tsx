@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppStateProvider } from '@/hooks/usePrefs';
 import { QuranAudioProvider } from '@/hooks/useQuranAudio';
 import { Layout } from '@/components/layout/Layout';
+import { AdzanScheduler } from '@/components/common/AdzanScheduler';
 import { HomePage } from '@/pages/HomePage';
 import { SholatPage } from '@/pages/SholatPage';
 import { QuranPage } from '@/pages/QuranPage';
@@ -27,6 +28,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AppStateProvider>
         <QuranAudioProvider>
+          <AdzanScheduler />
           <BrowserRouter>
             <Layout hideChrome={focusMode}>
               <Routes>

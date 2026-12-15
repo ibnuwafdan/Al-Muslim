@@ -83,6 +83,30 @@ export const ADZAN_VOICES: AdzanVoiceOption[] = [
 let activeAudio: HTMLAudioElement | null = null;
 let audioCtx: AudioContext | null = null;
 
+/**
+ * Membuka kunci izin autoplay audio browser saat pengguna menekan tombol pengingat adzan.
+ */
+export function unlockAudioPlayback(): void {
+  try {
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (AudioContextClass) {
+      const ctx = new AudioContextClass();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      gain.gain.value = 0.0001;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(0);
+      osc.stop(0.05);
+      setTimeout(() => ctx.close().catch(() => {}), 200);
+    }
+  } catch {
+    // Ignore unlock errors
+  }
+}
+
 function playSynthesizedAdzanChime(): void {
   const AudioContextClass =
     window.AudioContext ||

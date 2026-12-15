@@ -4,3 +4,7 @@ dist-ssr
 *.local
 .DS_Store
 .vite
+android/.gradle
+android/build
+android/app/build
+android/local.properties

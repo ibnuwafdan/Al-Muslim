@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import { useQuery } from '@tanstack/react-query';
 import {
   BookOpen,
@@ -50,6 +51,9 @@ export function Sidebar() {
   );
   const { prefs } = useAppState();
   const { canPrompt, isInstalled, isIOS, installApp } = usePWAInstall();
+  const showInstallButton = !isInstalled && !Capacitor.isNativePlatform();
+  const isAndroidBrowser =
+    typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
 
@@ -98,14 +102,14 @@ export function Sidebar() {
         </NavLink>
 
         <div className="flex items-center gap-2">
-          {!isInstalled && (
+          {showInstallButton && (
             <button
               type="button"
-              onClick={async () => {
-                if (canPrompt) {
-                  await installApp();
-                } else {
+              onClick={() => {
+                if (isAndroidBrowser || !canPrompt) {
                   setInstallHelpOpen(true);
+                } else {
+                  installApp();
                 }
               }}
               aria-label="Unduh Aplikasi"
@@ -195,14 +199,14 @@ export function Sidebar() {
               <div className="flex items-center gap-2 px-0.5">
                 <ThemeToggle />
 
-                {!isInstalled && (
+                {showInstallButton && (
                   <button
                     type="button"
-                    onClick={async () => {
-                      if (canPrompt) {
-                        await installApp();
-                      } else {
+                    onClick={() => {
+                      if (isAndroidBrowser || !canPrompt) {
                         setInstallHelpOpen(true);
+                      } else {
+                        installApp();
                       }
                     }}
                     className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-primary-dark"
@@ -251,14 +255,14 @@ export function Sidebar() {
 
           {isCollapsed && (
             <div className="flex flex-col items-center gap-2">
-              {!isInstalled && (
+              {showInstallButton && (
                 <button
                   type="button"
-                  onClick={async () => {
-                    if (canPrompt) {
-                      await installApp();
-                    } else {
+                  onClick={() => {
+                    if (isAndroidBrowser || !canPrompt) {
                       setInstallHelpOpen(true);
+                    } else {
+                      installApp();
                     }
                   }}
                   title="Unduh Aplikasi"
@@ -298,15 +302,38 @@ export function Sidebar() {
             <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
               {isIOS
                 ? 'Di browser Safari iPhone/iPad, tekan ikon Bagikan (Share) di bawah layar lalu pilih "Tambah ke Layar Utama" (Add to Home Screen).'
-                : 'Klik ikon "Install / Pasang" di sisi kanan kolom alamat browser (Chrome/Edge), atau buka menu browser (⋮) lalu pilih "Install Al-Muslim" / "Cast, save, and share → Install page as app".'}
+                : isAndroidBrowser
+                  ? 'Pilih versi Android Native (.apk) untuk fitur pengingat adzan penuh di latar belakang, atau pasang versi Web (PWA).'
+                  : 'Anda dapat mengunduh file APK Android untuk HP, atau memasang versi Web (PWA) di perangkat ini.'}
             </p>
-            <div className="mt-4 flex justify-end">
+            <div className="mt-4 flex flex-col gap-2">
+              <a
+                href="/Al-Muslim.apk"
+                download="Al-Muslim.apk"
+                onClick={() => setInstallHelpOpen(false)}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold text-white shadow-sm hover:bg-primary-dark"
+              >
+                <Download className="h-4 w-4" />
+                <span>Unduh Aplikasi Android (.apk)</span>
+              </a>
+              {canPrompt && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setInstallHelpOpen(false);
+                    await installApp();
+                  }}
+                  className="min-h-[40px] w-full rounded-xl border border-slate-200 px-4 text-xs font-bold text-ink-light hover:bg-slate-100 dark:border-slate-700 dark:text-ink-dark dark:hover:bg-slate-800"
+                >
+                  Pasang Versi Web (PWA)
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setInstallHelpOpen(false)}
-                className="min-h-[40px] rounded-xl bg-primary px-4 text-xs font-bold text-white hover:bg-primary-dark"
+                className="min-h-[36px] w-full rounded-xl px-4 text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
               >
-                Mengerti
+                Tutup
               </button>
             </div>
           </div>
