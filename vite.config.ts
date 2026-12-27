@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/al-muslim-logo.jpg', 'icons/icon-192x192.png', 'icons/icon-512x512.png'],
+      includeAssets: ['icons/al-muslim-logo.jpg', 'icons/favicon.png', 'icons/icon-192x192.png', 'icons/icon-512x512.png'],
       manifest: {
         name: 'Al-Muslim — Pendamping Ibadah Harian',
         short_name: 'Al-Muslim',
