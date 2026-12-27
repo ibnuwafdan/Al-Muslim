@@ -67,6 +67,15 @@ export function calculateOfflinePrayerSchedule(
   params.fajrAngle = 20;
   params.ishaAngle = 18;
   params.madhab = Madhab.Shafi;
+  // Koreksi +2 menit agar tidak mendahului adzan masjid setempat
+  params.adjustments = {
+    fajr: 2,
+    sunrise: 0,
+    dhuhr: 2,
+    asr: 2,
+    maghrib: 2,
+    isha: 2,
+  };
 
   const times = new PrayerTimes(new Coordinates(latitude, longitude), date, params);
   const imsakDate = new Date(times.fajr.getTime() - 10 * 60 * 1000);
