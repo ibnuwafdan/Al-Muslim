@@ -28,9 +28,9 @@ export async function syncNativeAdzanNotifications(
     if (perm.display !== 'granted') return;
 
     await LocalNotifications.createChannel({
-      id: 'adzan-channel',
-      name: 'Pengingat Waktu Sholat',
-      description: 'Notifikasi suara adzan otomatis saat masuk waktu sholat',
+      id: 'adzan-alarm-v2',
+      name: 'Alarm Adzan Waktu Sholat',
+      description: 'Alarm suara adzan keras saat masuk waktu sholat (harus dimatikan manual)',
       importance: 5,
       visibility: 1,
       sound: 'adzan_makkah.mp3',
@@ -45,9 +45,11 @@ export async function syncNativeAdzanNotifications(
       return {
         id: p.id,
         title: `Waktu Sholat ${p.label}`,
-        body: `Telah masuk waktu sholat ${p.label} (${jadwal[p.key]}) untuk ${cityName}.`,
-        channelId: 'adzan-channel',
+        body: `Telah masuk waktu sholat ${p.label} (${jadwal[p.key]}) untuk ${cityName}. Ketuk untuk mematikan adzan.`,
+        channelId: 'adzan-alarm-v2',
         sound: 'adzan_makkah.mp3',
+        ongoing: true,
+        autoCancel: false,
         schedule: {
           on: { hour, minute },
           repeats: true,

@@ -78,9 +78,7 @@ export function AdzanScheduler() {
       if (match && lastTriggeredRef.current !== triggerKey) {
         lastTriggeredRef.current = triggerKey;
         setActiveAlert({ label: match.label, time: match.time });
-        playAdzanSound(prefs.adzanVoiceId ?? 'makkah', () => {
-          setActiveAlert(null);
-        });
+        playAdzanSound(prefs.adzanVoiceId ?? 'makkah', undefined, true);
 
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification(`Waktu Sholat ${match.label}`, {

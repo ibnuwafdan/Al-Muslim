@@ -1,5 +1,6 @@
 import type { CityItem, PrayerSchedule, PrayerTodayResponse } from '@/types';
 import { resolveCityCoordinates } from './apiWeather';
+import { calculateOfflinePrayerSchedule, findOfflineCoords } from '@/utils/offlinePrayer';
 
 const MYQURAN_BASE = 'https://api.myquran.com/v3/sholat';
 const ALADHAN_BASE = 'https://api.aladhan.com/v1';
@@ -61,7 +62,33 @@ export async function fetchTodayPrayerSchedule(
   cityId: string,
   cityName?: string
 ): Promise<PrayerTodayResponse> {
-  // Primary: Aladhan Method 20 (Kemenag RI, exact astronomical times without +2m delay)
+  // Primary: 100% Offline-First astronomical calculation (Kemenag RI: Fajr 20°, Isha 18°)
+  if (cityName) {
+    const offlineCoords = findOfflineCoords(cityName);
+    if (offlineCoords) {
+      return {
+        id: cityId,
+        lokasi: cityName,
+        daerah: 'INDONESIA',
+        jadwal: calculateOfflinePrayerSchedule(offlineCoords.latitude, offlineCoords.longitude),
+      };
+    }
+    try {
+      const coords = await resolveCityCoordinates(cityName);
+      if (coords) {
+        return {
+          id: cityId,
+          lokasi: cityName,
+          daerah: 'INDONESIA',
+          jadwal: calculateOfflinePrayerSchedule(coords.latitude, coords.longitude),
+        };
+      }
+    } catch {
+      // Fallback to online API below
+    }
+  }
+
+  // Fallback: Aladhan Method 20 (Kemenag RI)
   if (cityName) {
     try {
       const coords = await resolveCityCoordinates(cityName);

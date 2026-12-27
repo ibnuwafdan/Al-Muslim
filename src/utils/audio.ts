@@ -141,28 +141,45 @@ function playSynthesizedAdzanChime(): void {
 
 export async function playAdzanSound(
   voiceId: string = 'makkah',
-  onEnded?: () => void
+  onEnded?: () => void,
+  loop: boolean = false
 ): Promise<void> {
   stopAdzanSound();
   const voice = ADZAN_VOICES.find((v) => v.id === voiceId) ?? ADZAN_VOICES[0];
 
-  try {
-    const audio = new Audio(voice.url);
+  const playFromUrl = (url: string, allowOfflineFallback: boolean) => {
+    const audio = new Audio(url);
+    audio.volume = 1.0;
+    audio.loop = loop;
     activeAudio = audio;
     audio.onended = () => {
-      activeAudio = null;
-      onEnded?.();
+      if (!loop) {
+        activeAudio = null;
+        onEnded?.();
+      }
     };
     audio.onerror = () => {
       activeAudio = null;
-      playSynthesizedAdzanChime();
-      setTimeout(() => onEnded?.(), 2800);
+      if (allowOfflineFallback) {
+        playFromUrl('/audio/adzan_makkah.mp3', false);
+      } else {
+        playSynthesizedAdzanChime();
+        if (!loop) setTimeout(() => onEnded?.(), 2800);
+      }
     };
-    await audio.play();
+    return audio.play();
+  };
+
+  try {
+    await playFromUrl(voice.url, true);
   } catch {
-    activeAudio = null;
-    playSynthesizedAdzanChime();
-    setTimeout(() => onEnded?.(), 2800);
+    try {
+      await playFromUrl('/audio/adzan_makkah.mp3', false);
+    } catch {
+      activeAudio = null;
+      playSynthesizedAdzanChime();
+      if (!loop) setTimeout(() => onEnded?.(), 2800);
+    }
   }
 }
 

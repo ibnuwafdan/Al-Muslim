@@ -34,8 +34,23 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,mp3}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff2,mp3}'],
+        maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
         runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/everyayah\.com\/data\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'murottal-audio-cache',
+              expiration: {
+                maxEntries: 500,
+                maxAgeSeconds: 60 * 60 * 24 * 90,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
           {
             urlPattern: /^https:\/\/equran\.id\/api\/.*/i,
             handler: 'StaleWhileRevalidate',
