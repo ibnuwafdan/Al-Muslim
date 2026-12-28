@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "android:sync": "npm run build && npx cap sync android",
+    "android:sync": "npm run build && npx cap sync android && node -e \"require('fs').rmSync('android/app/src/main/assets/public/Al-Muslim.apk',{force:true})\"",
     "android:open": "npx cap open android"
   },
   "dependencies": {
